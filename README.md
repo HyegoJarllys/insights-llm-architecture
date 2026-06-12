@@ -1,15 +1,14 @@
-# insights-llm · Agentic WhatsApp Analytics Assistant - Architecture Case Study
+# insights-llm · Agentic WhatsApp Analytics Assistant
 
-> A production system-design write-up of an **event-driven, multi-agent LLM assistant**
-> that lets a business owner ask questions in natural language over WhatsApp
+> A **production project I designed and shipped**: an event-driven, multi-agent LLM
+> assistant that lets a business owner ask questions in natural language over WhatsApp
 > (*"how much did I sell today?"*) and get grounded answers from a live point-of-sale
-> system - built with **FastAPI + LangChain + Google Gemini**, integrated read-only into
+> system. Built with **FastAPI + LangChain + Google Gemini**, integrated read-only into
 > an existing **.NET** PDV (point-of-sale) over JWT.
 
-This repository documents the **architecture, security model and reliability patterns** of
-a system I designed and shipped in production. The application code is proprietary
-(client work), so what is shared here is the **system design**: the diagrams, the
-trade-offs, and the engineering decisions behind them.
+The implementation is a **private codebase** (built at Estúdio Oggi). This repository is the
+public architecture documentation of that project: the diagrams, the security model, the
+reliability patterns, and the engineering decisions behind them.
 
 ---
 
@@ -178,10 +177,10 @@ circuit breaker · function-calling agents
 
 ## Scope & confidentiality
 
-This is an **architecture case study**, not a runnable repository. The implementation is
-proprietary (built at Estúdio Oggi); these diagrams and notes are an abstracted,
-sanitized view containing no credentials, real endpoints, customer data or business logic.
-Shared for portfolio and discussion purposes.
+This is a **real production project**, not a runnable repository. The implementation lives
+in a private codebase (built at Estúdio Oggi); these diagrams and notes are an abstracted,
+sanitized view of its architecture, containing no credentials, real endpoints, customer
+data or business logic. Shared publicly to document the system design and decisions.
 
 ---
 
