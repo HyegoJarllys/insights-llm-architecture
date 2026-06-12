@@ -1,9 +1,9 @@
-# insights-llm · Agentic WhatsApp Analytics Assistant — Architecture Case Study
+# insights-llm · Agentic WhatsApp Analytics Assistant - Architecture Case Study
 
 > A production system-design write-up of an **event-driven, multi-agent LLM assistant**
 > that lets a business owner ask questions in natural language over WhatsApp
 > (*"how much did I sell today?"*) and get grounded answers from a live point-of-sale
-> system — built with **FastAPI + LangChain + Google Gemini**, integrated read-only into
+> system - built with **FastAPI + LangChain + Google Gemini**, integrated read-only into
 > an existing **.NET** PDV (point-of-sale) over JWT.
 
 This repository documents the **architecture, security model and reliability patterns** of
@@ -13,17 +13,17 @@ trade-offs, and the engineering decisions behind them.
 
 ---
 
-## TL;DR — what makes this interesting
+## TL;DR - what makes this interesting
 
 - **Three bounded contexts, zero coupling at the data layer.** The new AI layer never
-  writes to the PDV database — it reads through a versioned, read-only JWT API. The
+  writes to the PDV database - it reads through a versioned, read-only JWT API. The
   existing system stays *intact*.
 - **Sub-second webhook.** The Meta/WhatsApp webhook validates HMAC and `ACK 200 < 1s`
-  *before* doing any LLM work — processing is handed off to an async task so Meta never
+  *before* doing any LLM work - processing is handed off to an async task so Meta never
   times out and never retries by mistake.
-- **Authorization in three independent levels** (transport, service, user) — each one
+- **Authorization in three independent levels** (transport, service, user) - each one
   closes a different attack surface.
-- **Every failure mode is mapped to a named defense** — HMAC, outbox + exponential retry,
+- **Every failure mode is mapped to a named defense** - HMAC, outbox + exponential retry,
   circuit breaker, dedup unique index, rate limiting, `max_iterations`. Reliability is
   designed, not hoped for.
 
@@ -31,7 +31,7 @@ trade-offs, and the engineering decisions behind them.
 
 ## 1. End-to-end pipeline
 
-A message travels through four stages — secure ingestion, three-level authorization,
+A message travels through four stages - secure ingestion, three-level authorization,
 cognition (the agent), and async persistence + delivery.
 
 ![End-to-end pipeline](docs/diagrams/01-pipeline-end-to-end.jpeg)
@@ -58,7 +58,7 @@ evolve independently without ever putting the revenue-critical PDV at risk.
   pipeline, LangChain agent (function calling, 4 tools), Outbox Worker, and `mongo-insights`
   as the agent's own state store. Calls Google Gemini 2.5 Flash as the only external model.
 - **World 3 · PDV (.NET, intact):** the pre-existing point-of-sale. The AI layer talks to
-  it through **HTTP + JWT, read-only** — four new endpoints, no changes to the existing
+  it through **HTTP + JWT, read-only** - four new endpoints, no changes to the existing
   worker or schema.
 
 > The boundary between World 2 and World 3 is **read-only** by construction. The AI cannot
@@ -69,7 +69,7 @@ evolve independently without ever putting the revenue-critical PDV at risk.
 
 ## 3. Layered architecture
 
-Within the agent layer, responsibilities are split into six layers (L1–L5 vertical,
+Within the agent layer, responsibilities are split into six layers (L1-L5 vertical,
 L6 cross-cutting).
 
 ![Layered architecture](docs/diagrams/03-layered-architecture.jpeg)
@@ -81,15 +81,15 @@ L6 cross-cutting).
 | **L3 · Cognition** | LangChain + Gemini (function calling) |
 | **L4 · Domain** | 4 tools + `pdv/queries` · HTTP to the PDV |
 | **L5 · Persistence** | storage repositories |
-| **L6 · Cross-cutting** | auth (JWT) · audit · metrics · config · logging — traverses L1–L5 |
+| **L6 · Cross-cutting** | auth (JWT) · audit · metrics · config · logging - traverses L1-L5 |
 
 The split keeps the **non-deterministic part (L3)** small and well-bounded: everything
-around it — ingestion, authorization, persistence, delivery — is deterministic and
+around it - ingestion, authorization, persistence, delivery - is deterministic and
 testable.
 
 ---
 
-## 4. Security model — authorization in three levels
+## 4. Security model - authorization in three levels
 
 Each level answers a different question and protects against a different threat. They are
 independent: defeating one does not bypass the others.
@@ -98,7 +98,7 @@ independent: defeating one does not bypass the others.
 
 | Level | Question | Mechanism | Protects against |
 | --- | --- | --- | --- |
-| **1 · External → Edge** | Who sent this webhook? | `HMAC-SHA256(body)` | forged payloads, replay (does **not** cover volumetric DDoS — handled upstream) |
+| **1 · External → Edge** | Who sent this webhook? | `HMAC-SHA256(body)` | forged payloads, replay (does **not** cover volumetric DDoS - handled upstream) |
 | **2 · Inter-service** | May this service talk to the PDV? | `JWT HS256 (purpose=read)` | authorization bypass between services |
 | **3 · User → Admin** | Is this user authorized? | `JWT user-level + OIDC` | unauthenticated user access |
 
@@ -117,7 +117,7 @@ Only a message authorized at all three levels reaches the agent.
 
 ---
 
-## 5. Data ownership — separate stores per context
+## 5. Data ownership - separate stores per context
 
 Each context owns its own database. The agent never reads PDV collections directly; it
 goes through the read-only API. This keeps ownership clear and migrations independent.
@@ -131,7 +131,7 @@ goes through the read-only API. This keeps ownership clear and migrations indepe
 
 ---
 
-## 6. Reliability — every failure mode has a named defense
+## 6. Reliability - every failure mode has a named defense
 
 The core reliability principle: enumerate how the system can fail, then attach a concrete,
 named mechanism to each one. Nothing is left to "it probably won't happen".
@@ -167,7 +167,7 @@ circuit breaker · function-calling agents
 
 1. **Protect the system of record.** The AI layer is read-only over a versioned API; an
    LLM mistake can never corrupt sales data.
-2. **Fast, dumb edge — smart, slow core.** Acknowledge in < 1s, do the thinking
+2. **Fast, dumb edge - smart, slow core.** Acknowledge in < 1s, do the thinking
    asynchronously.
 3. **Determinism around non-determinism.** Keep the LLM step small; make everything around
    it deterministic, idempotent and testable.
@@ -185,5 +185,5 @@ Shared for portfolio and discussion purposes.
 
 ---
 
-*Author: **Hyego Maia** — Junior AI / Data Engineer.*
+*Author: **Hyego Maia** - Junior AI / Data Engineer.*
 *[GitHub](https://github.com/HyegoJarllys) · [LinkedIn](https://www.linkedin.com/in/hyego-maia-640ba0343)*
